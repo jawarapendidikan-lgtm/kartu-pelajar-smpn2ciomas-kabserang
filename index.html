@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kartu Pelajar Digital - SMPN 2 Ciomas, Kab. Serang</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QRCode.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- html2canvas CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Variabel Tema Kartu */
+        :root {
+            --card-primary: #0f2957;
+            --card-primary-2: #1e40af;
+            --card-accent: #eab308;
+            --card-accent-light: #fef08a;
+            --card-tint: #eff6ff;
+            --card-text-accent: #1e3a8a;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            background-image: radial-gradient(#cbd5e1 0.65px, transparent 0.65px);
+            background-size: 20px 20px;
+        }
+
+        /* Ukuran Standar ID Card CR80 (85.6mm x 53.98mm) rasio ~1.5858 */
+        .id-card {
+            width: 342px;
+            height: 216px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            background: #ffffff;
+            box-shadow: 0 18px 36px -10px rgba(15, 23, 42, 0.22), 0 6px 14px -6px rgba(15, 23, 42, 0.14);
+            flex-shrink: 0;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .card-header-grad {
+            background: linear-gradient(135deg, var(--card-primary) 0%, var(--card-primary-2) 100%);
+        }
+
+        .card-accent-grad {
+            background: linear-gradient(90deg, var(--card-accent) 0%, var(--card-accent-light) 50%, var(--card-accent) 100%);
+        }
+
+        .card-wave-overlay {
+            background:
+                radial-gradient(circle at 92% 18%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 42%),
+                radial-gradient(circle at 8% 95%, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 40%);
+        }
+
+        .card-body-pattern {
+            background-color: #ffffff;
+            background-image: radial-gradient(var(--card-tint) 1.2px, transparent 1.2px);
+            background-size: 11px 11px;
+        }
+
+        .card-badge-bg {
+            background-color: var(--card-primary);
+            color: #ffffff;
+        }
+
+        .card-tint-bg {
+            background-color: var(--card-tint);
+        }
+
+        .card-text-main {
+            color: var(--card-primary);
+        }
+
+        .card-text-sub {
+            color: var(--card-text-accent);
+        }
+
+        .card-border-main {
+            border-color: var(--card-primary);
+        }
+
+        /* Garis potong cetak */
+        .cut-line {
+            border: 1px dashed #94a3b8;
+            padding: 5px;
+            border-radius: 15px;
+            display: inline-block;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        /* Scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+
+        /* Responsif pratinjau kartu pada HP kecil */
+        @media (max-width: 390px) {
+            .card-scale-wrapper {
+                transform: scale(0.84);
+                transform-origin: top center;
+                margin-bottom: -30px;
+            }
+        }
+
+        /* Aturan Cetak CR80 */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                background-image: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-area {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                gap: 8mm !important;
+                justify-content: center !important;
+                align-items: flex-start !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .card-scale-wrapper {
+                transform: none !important;
+                margin: 0 !important;
+            }
+            .id-card {
+                width: 85.6mm !important;
+                height: 53.98mm !important;
+                box-shadow: none !important;
+                border: 0.3pt solid #cbd5e1 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .cut-line {
+                border: 0.5pt dashed #64748b !important;
+                padding: 1.5mm !important;
+                border-radius: 3mm !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-[60] hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-2xl border border-white/10 flex items-center gap-2.5 transition-all">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Berhasil!</span>
+    </div>
+
+    <!-- Modal Verifikasi Password Admin -->
+    <div id="admin-modal" class="no-print fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm overflow-hidden">
+            <div class="bg-slate-900 px-5 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
+                        <i data-lucide="shield-lock" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold leading-tight">Verifikasi Password Admin</h3>
+                        <p class="text-[11px] text-slate-300">SMPN 2 Ciomas, Kab. Serang</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Menu <strong id="admin-target-label" class="text-slate-900">Identitas Sekolah</strong> dilindungi. Masukkan password admin untuk membuka kunci.
+                </p>
+                <div>
+                    <label for="admin-password-input" class="block text-xs font-semibold text-slate-700 mb-1.5">Password Admin</label>
+                    <input type="password" id="admin-password-input" onkeydown="if(event.key==='Enter') unlockAdmin()" placeholder="Masukkan password..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                    <p id="admin-error-msg" class="hidden text-[11px] text-red-600 font-semibold mt-1.5">Password salah! Silakan periksa kembali.</p>
+                </div>
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-2.5 text-[11px] text-slate-600">
+                    Password default: <strong class="text-blue-900 font-mono">admin2ciomas</strong> (dapat diganti di tab Identitas Sekolah).
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" onclick="closeAdminModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 rounded-xl transition">
+                        Batal
+                    </button>
+                    <button type="button" onclick="unlockAdmin()" class="flex-1 bg-[#0f2957] hover:bg-blue-900 text-white text-xs font-bold py-2.5 rounded-xl transition shadow-sm">
+                        Buka Kunci
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Utama -->
+    <header class="no-print bg-[#0f2957] text-white sticky top-0 z-40 shadow-lg border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-[#0f2957] flex items-center justify-center shadow-md shrink-0">
+                    <i data-lucide="id-card" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-extrabold leading-tight tracking-tight">Kartu Pelajar Digital SMPN 2 Ciomas</h1>
+                    <p class="text-[11px] sm:text-xs text-blue-200 font-medium">Kabupaten Serang • Standar ID Card CR80</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Indikator Admin Aktif (muncul saat login) -->
+                <div id="admin-status-badge" class="hidden items-center gap-2 bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 px-3 py-1.5 rounded-lg text-[11px] font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Admin Aktif</span>
+                </div>
+
+                <!-- Tombol Login / Kunci Admin -->
+                <button type="button" id="btn-header-login" onclick="openAdminModal('sekolah')" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Login Admin</span>
+                </button>
+                <button type="button" id="btn-header-lock" onclick="lockAdmin()" class="hidden bg-red-500/85 hover:bg-red-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Kunci Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 flex-1">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Panel Kiri: Form & Pengaturan -->
+            <div class="no-print lg:col-span-5 space-y-4">
+                <!-- Navigasi 3 Tab -->
+                <div class="bg-white/95 backdrop-blur p-1.5 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-3 gap-1.5">
+                    <button type="button" id="tab-btn-siswa" onclick="switchTab('siswa')" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-[#0f2957] text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="user-round" class="w-3.5 h-3.5 shrink-0"></i>
+                        <span class="truncate">Data Siswa</span>
+                    </button>
+                    <button type="button" id="tab-btn-sekolah" onclick="switchTab('sekolah')" class="py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1">
+                        <span id="lock-icon-sekolah" class="text-[11px]">🔒</span>
+                        <span class="truncate">Identitas Sekolah</span>
+                    </button>
+                    <button type="button" id="tab-btn-daftar" onclick="switchTab('daftar')" class="py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1">
+                        <span id="lock-icon-daftar" class="text-[11px]">🔒</span>
+                        <span class="truncate">Daftar (<span id="count-siswa">0</span>)</span>
+                    </button>
+                </div>
+
+                <!-- Tab 1: Data Siswa (Terbuka untuk umum) -->
+                <div id="tab-siswa" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-5 rounded-full bg-[#0f2957]"></span>
+                            <h2 class="text-xs font-extrabold text-[#0f2957] uppercase tracking-wider">Formulir Data Siswa</h2>
+                        </div>
+                        <button type="button" onclick="resetStudentForm()" class="text-xs text-slate-500 hover:text-[#0f2957] font-semibold flex items-center gap-1">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                        </button>
+                    </div>
+
+                    <input type="hidden" id="edit-index" value="-1">
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                            <input type="text" id="in-nama" oninput="updatePreview()" placeholder="Contoh: Muhammad Rizky Pratama" value="MUHAMMAD RIZKY PRATAMA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">NIS</label>
+                                <input type="text" id="in-nis" oninput="updatePreview()" placeholder="262707001" value="262707001" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">NISN</label>
+                                <input type="text" id="in-nisn" oninput="updatePreview()" placeholder="0123456789" value="0123456789" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
+                                <input type="text" id="in-kelas" oninput="updatePreview()" placeholder="Contoh: VII A" value="VII A" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                            </div>
+                            <!-- Info Read-Only Tanggal Berlaku Kartu -->
+                            <div class="bg-blue-50/80 border border-blue-200/80 rounded-xl px-3 py-1.5 flex flex-col justify-center">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase leading-tight">Tanggal Berlaku Kartu</p>
+                                <p id="info-berlaku-siswa" class="text-xs font-extrabold text-[#0f2957] truncate mt-0.5">30 Juni 2029</p>
+                                <p class="text-[9.5px] text-slate-500 leading-tight mt-0.5">Diatur oleh Admin di Identitas Sekolah</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat & Tanggal Lahir</label>
+                            <input type="text" id="in-ttl" oninput="updatePreview()" placeholder="Contoh: Serang, 15 Mei 2013" value="Serang, 15 Mei 2013" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat</label>
+                            <textarea id="in-alamat" rows="2" oninput="updatePreview()" placeholder="Alamat lengkap siswa..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none resize-none">Kp. Sukamanah RT 02/01, Ds. Ciomas, Kab. Serang</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Foto Siswa (3×4 / Rasio Potret)</label>
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                                <img id="thumb-foto" src="" alt="Preview Foto" class="w-11 h-14 rounded-lg object-cover border border-slate-300 bg-white shrink-0">
+                                <div class="flex-1 min-w-0">
+                                    <input type="file" id="in-foto" accept="image/*" onchange="handleImageUpload(event, 'foto')" class="w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#0f2957] file:text-white hover:file:bg-blue-900 cursor-pointer">
+                                    <p class="text-[10px] text-slate-400 mt-1">Foto otomatis dikompres agar ringan & rapi.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                            <button type="button" onclick="saveStudent()" class="bg-[#0f2957] hover:bg-blue-900 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+                                <i data-lucide="save" class="w-4 h-4"></i>
+                                <span id="btn-save-label">Simpan ke Daftar Siswa</span>
+                            </button>
+                            <button type="button" onclick="resetStudentForm()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="eraser" class="w-4 h-4"></i>
+                                <span>Reset Form</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Identitas Sekolah & Pembuat Stempel (Admin Only) -->
+                <div id="tab-sekolah" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5 max-h-[78vh] overflow-y-auto">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 sticky top-0 bg-white z-10">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-5 rounded-full bg-amber-400"></span>
+                            <h2 class="text-xs font-extrabold text-[#0f2957] uppercase tracking-wider">Identitas Sekolah (Admin)</h2>
+                        </div>
+                        <button type="button" onclick="lockAdmin()" class="text-[11px] font-bold text-red-600 hover:underline flex items-center gap-1">
+                            <i data-lucide="lock" class="w-3 h-3"></i> Kunci
+                        </button>
+                    </div>
+
+                    <!-- Identitas Dasar -->
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Instansi / Pemkab</label>
+                            <input type="text" id="sch-pemkab" oninput="saveAndUpdateSchool()" value="PEMERINTAH KABUPATEN SERANG" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Dinas</label>
+                            <input type="text" id="sch-dinas" oninput="saveAndUpdateSchool()" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah</label>
+                            <input type="text" id="sch-nama" oninput="saveAndUpdateSchool()" value="SMP Negeri 2 Ciomas" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Sekolah</label>
+                            <textarea id="sch-alamat" rows="2" oninput="saveAndUpdateSchool()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none resize-none">Jl. Raya Ciomas - Padarincang, Kec. Ciomas, Kab. Serang, Banten 42164</textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+                                <input type="text" id="sch-kepsek" oninput="saveAndUpdateSchool()" value="H. Ahmad Hidayat, S.Pd., M.Pd." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+                                <input type="text" id="sch-nip" oninput="saveAndUpdateSchool()" value="19720514 199802 1 003" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kota Terbit</label>
+                                <input type="text" id="sch-kota" oninput="saveAndUpdateSchool()" value="Serang" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Berlaku Kartu <span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">Admin</span></label>
+                                <input type="text" id="sch-berlaku" oninput="saveAndUpdateSchool()" value="30 Juni 2029" placeholder="Contoh: 30 Juni 2029" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-[#0f2957] focus:ring-2 focus:ring-blue-600 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan 4 Tema Warna Kartu -->
+                    <div class="border-t border-slate-200 pt-4 space-y-2.5">
+                        <h3 class="text-xs font-extrabold text-[#0f2957] uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="palette" class="w-3.5 h-3.5"></i> Tema Warna Kartu
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="setCardTheme('blue-gold')" id="theme-btn-blue-gold" class="theme-btn p-2.5 rounded-xl border-2 border-[#0f2957] bg-blue-50 flex items-center gap-2 text-left transition">
+                                <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#0f2957] to-[#eab308] shrink-0 border border-white shadow"></span>
+                                <span class="text-[11px] font-bold text-slate-800 leading-tight">Biru Tua Emas</span>
+                            </button>
+                            <button type="button" onclick="setCardTheme('emerald')" id="theme-btn-emerald" class="theme-btn p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center gap-2 text-left transition">
+                                <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#064e3b] to-[#f59e0b] shrink-0 border border-white shadow"></span>
+                                <span class="text-[11px] font-bold text-slate-800 leading-tight">Hijau Zamrud</span>
+                            </button>
+                            <button type="button" onclick="setCardTheme('maroon')" id="theme-btn-maroon" class="theme-btn p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center gap-2 text-left transition">
+                                <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#7f1d1d] to-[#eab308] shrink-0 border border-white shadow"></span>
+                                <span class="text-[11px] font-bold text-slate-800 leading-tight">Merah Marun</span>
+                            </button>
+                            <button type="button" onclick="setCardTheme('dark-elegant')" id="theme-btn-dark-elegant" class="theme-btn p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center gap-2 text-left transition">
+                                <span class="w-6 h-6 rounded-full bg-gradient-to-br from-[#0f172a] to-[#94a3b8] shrink-0 border border-white shadow"></span>
+                                <span class="text-[11px] font-bold text-slate-800 leading-tight">Hitam Elegan</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Logo & Tanda Tangan -->
+                    <div class="border-t border-slate-200 pt-4 space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Logo Sekolah (PNG/JPG)</label>
+                            <div class="flex items-center gap-3">
+                                <img id="thumb-logo" src="" alt="Logo" class="w-10 h-10 rounded-lg object-contain border border-slate-200 bg-slate-50 p-1 shrink-0">
+                                <input type="file" id="in-logo" accept="image/*" onchange="handleImageUpload(event, 'logo')" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-900 hover:file:bg-blue-100 cursor-pointer">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanda Tangan Kepala Sekolah (PNG transparan disarankan)</label>
+                            <div class="flex items-center gap-3">
+                                <div class="w-16 h-10 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                                    <img id="thumb-ttd" src="" alt="TTD" class="max-w-full max-h-full object-contain">
+                                </div>
+                                <input type="file" id="in-ttd" accept="image/*" onchange="handleImageUpload(event, 'ttd')" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-900 hover:file:bg-blue-100 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pembuat Stempel Sekolah (Stamp Generator) -->
+                    <div class="border-t border-slate-200 pt-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold text-[#0f2957] uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="stamp" class="w-3.5 h-3.5"></i> Pembuat Stempel Sekolah
+                            </h3>
+                            <button type="button" onclick="removeStampFromCard()" class="text-[11px] font-semibold text-red-600 hover:underline">
+                                Hapus Stempel
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-3">
+                            <!-- Mode Stempel -->
+                            <div class="grid grid-cols-2 gap-1 bg-white p-1 rounded-xl border border-slate-200">
+                                <button type="button" id="stamp-mode-btn-auto" onclick="setStampMode('auto')" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-[#0f2957] text-white transition">
+                                    Buat Otomatis
+                                </button>
+                                <button type="button" id="stamp-mode-btn-upload" onclick="setStampMode('upload')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                    Unggah Gambar
+                                </button>
+                            </div>
+
+                            <!-- Preview Stempel -->
+                            <div class="flex items-center justify-center bg-white border border-dashed border-slate-300 rounded-xl p-2.5">
+                                <canvas id="stamp-canvas" width="240" height="240" class="w-28 h-28"></canvas>
+                                <img id="stamp-upload-preview" src="" alt="Preview Stempel" class="hidden w-28 h-28 object-contain">
+                            </div>
+
+                            <!-- Panel Auto -->
+                            <div id="stamp-panel-auto" class="space-y-2">
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Teks Melingkar Atas</label>
+                                    <input type="text" id="st-top" oninput="renderAutoStamp()" value="PEMERINTAH KABUPATEN SERANG" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-600">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Teks Melingkar Bawah</label>
+                                    <input type="text" id="st-bottom" oninput="renderAutoStamp()" value="SMPN 2 CIOMAS" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-600">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Teks Tengah</label>
+                                    <input type="text" id="st-center" oninput="renderAutoStamp()" value="KEPALA SEKOLAH" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-600">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Warna Tinta (5 Pilihan)</label>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <button type="button" onclick="setStampColor('#1d4ed8')" data-color="#1d4ed8" class="stamp-color-btn w-7 h-7 rounded-full border-2 border-white ring-2 ring-slate-700" style="background:#1d4ed8" title="Biru"></button>
+                                        <button type="button" onclick="setStampColor('#6d28d9')" data-color="#6d28d9" class="stamp-color-btn w-7 h-7 rounded-full border-2 border-white ring-1 ring-slate-300" style="background:#6d28d9" title="Ungu"></button>
+                                        <button type="button" onclick="setStampColor('#dc2626')" data-color="#dc2626" class="stamp-color-btn w-7 h-7 rounded-full border-2 border-white ring-1 ring-slate-300" style="background:#dc2626" title="Merah"></button>
+                                        <button type="button" onclick="setStampColor('#0f172a')" data-color="#0f172a" class="stamp-color-btn w-7 h-7 rounded-full border-2 border-white ring-1 ring-slate-300" style="background:#0f172a" title="Hitam"></button>
+                                        <button type="button" onclick="setStampColor('#047857')" data-color="#047857" class="stamp-color-btn w-7 h-7 rounded-full border-2 border-white ring-1 ring-slate-300" style="background:#047857" title="Hijau"></button>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 pt-1">
+                                    <button type="button" onclick="applyAutoStampToCard()" class="bg-[#0f2957] hover:bg-blue-900 text-white text-xs font-semibold py-2 px-2 rounded-lg transition">
+                                        Terapkan ke Kartu
+                                    </button>
+                                    <button type="button" onclick="downloadStampPNG()" class="bg-white hover:bg-slate-100 text-[#0f2957] border border-slate-300 text-xs font-semibold py-2 px-2 rounded-lg transition">
+                                        Unduh Stempel PNG
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Panel Upload -->
+                            <div id="stamp-panel-upload" class="hidden space-y-2">
+                                <label class="block text-[11px] font-semibold text-slate-600">Pilih Gambar Stempel (PNG/JPG)</label>
+                                <input type="file" id="in-stamp-file" accept="image/*" onchange="handleStampUpload(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-900 cursor-pointer">
+                            </div>
+
+                            <!-- Kontrol Slider Real-Time -->
+                            <div class="border-t border-slate-200 pt-2.5 space-y-2">
+                                <div class="flex justify-between text-[11px]">
+                                    <label class="font-semibold text-slate-700">Ukuran Stempel</label>
+                                    <span id="st-size-val" class="font-bold text-[#0f2957]">50 px</span>
+                                </div>
+                                <input type="range" id="st-size" min="28" max="76" value="50" oninput="updateStampStyle()" class="w-full accent-[#0f2957] cursor-pointer">
+
+                                <div class="flex justify-between text-[11px]">
+                                    <label class="font-semibold text-slate-700">Transparansi (Opacity)</label>
+                                    <span id="st-opacity-val" class="font-bold text-[#0f2957]">78%</span>
+                                </div>
+                                <input type="range" id="st-opacity" min="15" max="100" value="78" oninput="updateStampStyle()" class="w-full accent-[#0f2957] cursor-pointer">
+
+                                <div class="flex justify-between text-[11px]">
+                                    <label class="font-semibold text-slate-700">Posisi X (Kiri–Kanan)</label>
+                                    <span id="st-pos-x-val" class="font-bold text-[#0f2957]">-22 px</span>
+                                </div>
+                                <input type="range" id="st-pos-x" min="-60" max="60" value="-22" oninput="updateStampStyle()" class="w-full accent-[#0f2957] cursor-pointer">
+
+                                <div class="flex justify-between text-[11px]">
+                                    <label class="font-semibold text-slate-700">Posisi Y (Atas–Bawah)</label>
+                                    <span id="st-pos-y-val" class="font-bold text-[#0f2957]">-6 px</span>
+                                </div>
+                                <input type="range" id="st-pos-y" min="-40" max="40" value="-6" oninput="updateStampStyle()" class="w-full accent-[#0f2957] cursor-pointer">
+
+                                <div class="flex justify-between text-[11px]">
+                                    <label class="font-semibold text-slate-700">Rotasi / Kemiringan</label>
+                                    <span id="st-rotate-val" class="font-bold text-[#0f2957]">-8°</span>
+                                </div>
+                                <input type="range" id="st-rotate" min="-30" max="30" value="-8" oninput="updateStampStyle()" class="w-full accent-[#0f2957] cursor-pointer">
+
+                                <button type="button" onclick="resetStampPosition()" class="w-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold py-1.5 rounded-lg transition">
+                                    Reset Posisi Stempel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ganti Password Admin -->
+                    <div class="border-t border-slate-200 pt-4 space-y-2.5">
+                        <h3 class="text-xs font-extrabold text-[#0f2957] uppercase tracking-wider flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Ganti Password Admin
+                        </h3>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                            <input type="password" id="pw-old" placeholder="Password saat ini" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-600">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="password" id="pw-new" placeholder="Password baru" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-600">
+                                <input type="password" id="pw-confirm" placeholder="Konfirmasi baru" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                            <button type="button" onclick="changeAdminPassword()" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2 rounded-lg transition">
+                                Simpan Password Baru
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Daftar Siswa (Admin Only) -->
+                <div id="tab-daftar" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 class="text-xs font-extrabold text-[#0f2957] uppercase tracking-wider">Daftar Siswa Tersimpan</h2>
+                        <button type="button" onclick="clearAllStudents()" class="text-xs text-red-600 hover:underline font-semibold">Hapus Semua</button>
+                    </div>
+                    <!-- Kolom Pencarian -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-siswa" oninput="renderStudentList()" placeholder="Cari Nama / NIS / Kelas..." class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                    <div id="student-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel Kanan: Pratinjau Kartu Real-Time & Ekspor -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="no-print bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-800">Pratinjau Kartu Pelajar (Real-Time)</h2>
+                        <p class="text-xs text-slate-500">Standar ID Card CR80 (85,6 × 53,98 mm) • Siap Cetak</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="downloadPNG('front')" class="bg-[#0f2957] hover:bg-blue-900 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh PNG Depan
+                        </button>
+                        <button type="button" onclick="downloadPNG('back')" class="bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Unduh PNG Belakang
+                        </button>
+                        <button type="button" onclick="window.print()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Kartu (CR80)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Cetak (Depan & Belakang berdampingan di layar lebar) -->
+                <div id="print-area" class="flex flex-col xl:flex-row items-center justify-center gap-6 py-3">
+
+                    <!-- SISI DEPAN -->
+                    <div class="flex flex-col items-center gap-2">
+                        <span class="no-print text-[11px] font-bold text-slate-500 uppercase tracking-widest">Sisi Depan</span>
+                        <div class="card-scale-wrapper">
+                            <div class="cut-line">
+                                <div id="card-front" class="id-card card-body-pattern flex flex-col justify-between select-none" style="background-color: #ffffff;">
+                                    <!-- Header Blok Solid (Inline Style agar tidak putih polos di HP) -->
+                                    <div id="pv-front-header" class="card-header-grad card-wave-overlay px-3 py-2 flex items-center gap-2.5 relative" style="background: linear-gradient(135deg, #0b2c5e 0%, #15428a 100%); color: #ffffff;">
+                                        <img id="pv-logo" src="" alt="Logo" class="w-10 h-10 rounded-lg object-contain bg-white p-0.5 shadow-md shrink-0">
+                                        <div class="leading-tight min-w-0 flex-1" style="color: #ffffff;">
+                                            <p id="pv-pemkab" class="text-[6.8px] font-semibold tracking-wider uppercase truncate" style="color: #e2e8f0;">PEMERINTAH KABUPATEN SERANG</p>
+                                            <p id="pv-dinas" class="text-[6.2px] font-medium tracking-wide uppercase truncate" style="color: #cbd5e1;">DINAS PENDIDIKAN DAN KEBUDAYAAN</p>
+                                            <p id="pv-sch-nama" class="text-[11.5px] font-extrabold tracking-tight uppercase truncate mt-0.5" style="color: #ffffff;">SMP NEGERI 2 CIOMAS</p>
+                                            <p id="pv-sch-alamat" class="text-[5.5px] truncate mt-0.5" style="color: #e2e8f0;">Jl. Raya Ciomas - Padarincang, Kec. Ciomas, Kab. Serang, Banten 42164</p>
+                                        </div>
+                                    </div>
+                                    <!-- Garis Aksen Kuning Emas -->
+                                    <div id="pv-front-accent" class="card-accent-grad h-[3.5px] w-full" style="background-color: #f5c518;"></div>
+
+                                    <!-- Badge Judul -->
+                                    <div class="text-center pt-1.5 pb-0.5">
+                                        <span id="pv-front-badge" class="card-badge-bg inline-block text-[7.8px] font-extrabold tracking-[0.16em] px-3.5 py-0.5 rounded-full uppercase shadow-sm" style="background-color: #0b2c5e; color: #ffffff;">
+                                            KARTU PELAJAR
+                                        </span>
+                                    </div>
+
+                                    <!-- Isi Biodata, Foto & QR -->
+                                    <div class="px-3 py-1 flex gap-2.5 items-start flex-1 overflow-hidden">
+                                        <!-- Foto Siswa Berbingkai Rapi -->
+                                        <div class="flex flex-col items-center gap-1 shrink-0">
+                                            <div id="pv-foto-frame" class="w-[62px] h-[78px] rounded-lg border-2 card-border-main overflow-hidden bg-slate-100 shadow-sm p-[1px]" style="border-color: #0b2c5e;">
+                                                <img id="pv-foto" src="" alt="Foto Siswa" class="w-full h-full object-cover object-top rounded-[5px]">
+                                            </div>
+                                            <div class="card-tint-bg border border-slate-200 rounded-md px-1.5 py-0.5 text-center w-full" style="background-color: #eff6ff;">
+                                                <p class="text-[5.2px] font-bold leading-none uppercase" style="color: #475569;">Berlaku s.d.</p>
+                                                <p id="pv-berlaku" class="card-text-main text-[6.3px] font-extrabold leading-tight mt-0.5 truncate" style="color: #0b2c5e;">30 Juni 2029</p>
+                                            </div>
+                                        </div>
+
+                                        <!-- Data Teks Sejajar Rapi -->
+                                        <div class="flex-1 min-w-0 text-[7.2px] leading-[1.4] text-slate-800 space-y-[1.5px]">
+                                            <p id="pv-nama" class="card-text-main text-[9.8px] font-extrabold uppercase leading-tight truncate mb-1" style="color: #0b2c5e;">MUHAMMAD RIZKY PRATAMA</p>
+                                            <div class="grid grid-cols-[44px_6px_1fr]">
+                                                <span class="font-semibold text-slate-500">NIS / NISN</span>
+                                                <span>:</span>
+                                                <span id="pv-nis-nisn" class="font-bold text-slate-900 truncate">262707001 / 0123456789</span>
+                                            </div>
+                                            <div class="grid grid-cols-[44px_6px_1fr]">
+                                                <span class="font-semibold text-slate-500">Kelas</span>
+                                                <span>:</span>
+                                                <span id="pv-kelas" class="card-text-sub font-extrabold" style="color: #15428a;">VII A</span>
+                                            </div>
+                                            <div class="grid grid-cols-[44px_6px_1fr]">
+                                                <span class="font-semibold text-slate-500">TTL</span>
+                                                <span>:</span>
+                                                <span id="pv-ttl" class="font-medium truncate">Serang, 15 Mei 2013</span>
+                                            </div>
+                                            <div class="grid grid-cols-[44px_6px_1fr]">
+                                                <span class="font-semibold text-slate-500">Alamat</span>
+                                                <span>:</span>
+                                                <span id="pv-alamat" class="font-medium leading-tight line-clamp-2">Kp. Sukamanah RT 02/01, Ds. Ciomas, Kab. Serang</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- QR Code -->
+                                        <div class="flex flex-col items-center justify-end self-end pb-0.5 shrink-0">
+                                            <div id="pv-qrcode" class="bg-white p-1 rounded-md border border-slate-200 shadow-xs"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Footer Strip -->
+                                    <div id="pv-front-footer" class="card-header-grad h-3.5 px-3 flex items-center justify-between text-[5.5px] font-medium" style="background: #0b2c5e; color: #ffffff;">
+                                        <span style="color: #e2e8f0;">Identitas Resmi Peserta Didik</span>
+                                        <span class="font-bold tracking-wide" style="color: #f5c518;">SMPN 2 CIOMAS</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SISI BELAKANG -->
+                    <div class="flex flex-col items-center gap-2">
+                        <span class="no-print text-[11px] font-bold text-slate-500 uppercase tracking-widest">Sisi Belakang</span>
+                        <div class="card-scale-wrapper">
+                            <div class="cut-line">
+                                <div id="card-back" class="id-card bg-white flex flex-col justify-between select-none" style="background-color: #ffffff;">
+                                    <!-- Header Solid (Inline Style) -->
+                                    <div id="pv-back-header" class="card-header-grad card-wave-overlay px-3.5 py-2 flex items-center justify-between" style="background: #0b2c5e; color: #ffffff;">
+                                        <p class="text-[8.2px] font-extrabold tracking-wider uppercase" style="color: #ffffff;">KETENTUAN KARTU PELAJAR</p>
+                                        <span class="text-[6.2px] font-bold uppercase" style="color: #f5c518;">SMPN 2 Ciomas</span>
+                                    </div>
+                                    <div id="pv-back-accent" class="card-accent-grad h-[2.5px] w-full" style="background-color: #f5c518;"></div>
+
+                                    <!-- Isi Tata Tertib -->
+                                    <div class="px-4 py-2 flex-1 flex flex-col justify-between">
+                                        <ol class="list-decimal list-outside pl-3 text-[7px] text-slate-700 leading-[1.45] space-y-1">
+                                            <li>Kartu ini adalah identitas resmi peserta didik <strong>SMP Negeri 2 Ciomas</strong>, Kabupaten Serang.</li>
+                                            <li>Wajib dibawa selama berada di lingkungan sekolah atau mengikuti kegiatan resmi sekolah.</li>
+                                            <li>Kartu ini tidak boleh dipindahtangankan, diubah, atau disalahgunakan.</li>
+                                            <li>Apabila menemukan kartu ini, mohon mengembalikannya ke alamat sekolah pada bagian depan.</li>
+                                        </ol>
+
+                                        <!-- Area Berlaku & Tanda Tangan Kepala Sekolah + Stempel -->
+                                        <div class="flex items-end justify-between pt-1">
+                                            <div class="text-[5.8px] text-slate-500 leading-tight">
+                                                <p class="font-bold text-slate-600 uppercase">Berlaku s.d.</p>
+                                                <p id="pv-berlaku-back" class="card-text-main font-extrabold text-[6.8px]" style="color: #0b2c5e;">30 Juni 2029</p>
+                                            </div>
+
+                                            <div class="text-center w-44 relative">
+                                                <p class="text-[6.3px] text-slate-600 leading-tight"><span id="pv-kota-terbit">Ciomas</span>, <span id="pv-tgl-terbit">Kepala Sekolah</span></p>
+                                                <!-- Wadah TTD (z-10) & Stempel di atasnya (z-20, mix-blend-mode: multiply) -->
+                                                <div class="h-10 flex items-center justify-center my-0.5 relative">
+                                                    <img id="pv-ttd" src="" alt="TTD Kepsek" class="max-h-10 max-w-[120px] object-contain relative z-10">
+                                                    <img id="pv-stamp" src="" alt="Stempel Sekolah" class="pointer-events-none absolute left-1/2 top-1/2 object-contain z-20" style="width: 50px; height: 50px; opacity: 0.78; mix-blend-mode: multiply; transform: translate(calc(-50% - 22px), calc(-50% - 6px)) rotate(-8deg);">
+                                                </div>
+                                                <p id="pv-kepsek" class="card-text-main text-[6.8px] font-extrabold underline leading-tight truncate relative z-10" style="color: #0b2c5e;">H. Ahmad Hidayat, S.Pd., M.Pd.</p>
+                                                <p class="text-[5.8px] text-slate-600 leading-tight relative z-10">NIP. <span id="pv-nip">19720514 199802 1 003</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Footer Strip -->
+                                    <div class="card-tint-bg border-t border-slate-200 px-3.5 py-1.5 flex items-center justify-between text-[5.6px] text-slate-600 font-medium" style="background-color: #eff6ff;">
+                                        <span>Pemerintah Kabupaten Serang</span>
+                                        <span>Dinas Pendidikan dan Kebudayaan</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==============================
+        // KONSTANTA & STATE
+        // ==============================
+        const STORAGE_STUDENTS = 'smpn2_ciomas_students_v2';
+        const STORAGE_SCHOOL   = 'smpn2_ciomas_school_v2';
+        const STORAGE_ASSETS   = 'smpn2_ciomas_assets_v2';
+        const STORAGE_STAMP    = 'smpn2_ciomas_stamp_v2';
+        const STORAGE_THEME    = 'smpn2_ciomas_theme_v2';
+        const STORAGE_ADMIN_PW = 'smpn2_ciomas_admin_pw_v2';
+        const DEFAULT_ADMIN_PW = 'admin2ciomas';
+
+        const CARD_THEMES = {
+            'blue-gold': {
+                primary: '#0b2c5e', primary2: '#15428a', accent: '#f5c518', accentLight: '#fef08a', tint: '#eff6ff', textAccent: '#15428a'
+            },
+            'emerald': {
+                primary: '#064e3b', primary2: '#059669', accent: '#f59e0b', accentLight: '#fde68a', tint: '#ecfdf5', textAccent: '#065f46'
+            },
+            'maroon': {
+                primary: '#7f1d1d', primary2: '#b91c1c', accent: '#eab308', accentLight: '#fef08a', tint: '#fef2f2', textAccent: '#991b1b'
+            },
+            'dark-elegant': {
+                primary: '#0f172a', primary2: '#334155', accent: '#cbd5e1', accentLight: '#f8fafc', tint: '#f1f5f9', textAccent: '#1e293b'
+            }
+        };
+
+        // Placeholder SVG default (tanpa URL eksternal)
+        const DEFAULT_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                <rect width="100" height="100" rx="18" fill="#0f2957"/>
+                <polygon points="50,12 85,32 75,78 50,90 25,78 15,32" fill="#1e3a8a" stroke="#facc15" stroke-width="4"/>
+                <text x="50" y="57" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#ffffff" text-anchor="middle">SMP2</text>
+            </svg>`
+        );
+
+        const DEFAULT_FOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+                <rect width="120" height="150" fill="#dbeafe"/>
+                <circle cx="60" cy="52" r="24" fill="#64748b"/>
+                <path d="M20 135 C20 98, 100 98, 100 135 Z" fill="#64748b"/>
+            </svg>`
+        );
+
+        const DEFAULT_TTD = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 60">
+                <path d="M20 42 C38 15, 55 48, 72 28 C82 16, 86 44, 102 32 C115 22, 128 38, 160 26" fill="none" stroke="#0f2957" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`
+        );
+
+        let isAdminUnlocked = false;
+        let pendingAdminTab = null;
+        let currentTheme = 'blue-gold';
+        let currentFoto = DEFAULT_FOTO;
+        let currentLogo = DEFAULT_LOGO;
+        let currentTTD = DEFAULT_TTD;
+        let currentStamp = '';
+        let stampMode = 'auto';
+        let stampColor = '#1d4ed8';
+        let stampSize = 50;
+        let stampOpacity = 78;
+        let stampPosX = -22;
+        let stampPosY = -6;
+        let stampRotate = -8;
+        let qrInstance = null;
+
+        // Toast Notification
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        // Kompresi gambar otomatis (untuk foto siswa agar hemat localStorage)
+        function compressImage(file, maxWidth, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const scale = Math.min(1, maxWidth / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==============================
+        // TEMA WARNA KARTU
+        // ==============================
+        function setCardTheme(themeKey) {
+            const theme = CARD_THEMES[themeKey] || CARD_THEMES['blue-gold'];
+            currentTheme = themeKey;
+            const root = document.documentElement;
+            root.style.setProperty('--card-primary', theme.primary);
+            root.style.setProperty('--card-primary-2', theme.primary2);
+            root.style.setProperty('--card-accent', theme.accent);
+            root.style.setProperty('--card-accent-light', theme.accentLight);
+            root.style.setProperty('--card-tint', theme.tint);
+            root.style.setProperty('--card-text-accent', theme.textAccent);
+
+            // Terapkan inline style langsung agar tidak pernah hilang/putih polos di HP
+            const frontHeader = document.getElementById('pv-front-header');
+            const frontFooter = document.getElementById('pv-front-footer');
+            const backHeader = document.getElementById('pv-back-header');
+            const frontBadge = document.getElementById('pv-front-badge');
+            const frontAccent = document.getElementById('pv-front-accent');
+            const backAccent = document.getElementById('pv-back-accent');
+            const fotoFrame = document.getElementById('pv-foto-frame');
+            const pvBerlaku = document.getElementById('pv-berlaku');
+            const pvBerlakuBack = document.getElementById('pv-berlaku-back');
+            const pvNama = document.getElementById('pv-nama');
+            const pvKelas = document.getElementById('pv-kelas');
+            const pvKepsek = document.getElementById('pv-kepsek');
+
+            if (frontHeader) frontHeader.style.background = `linear-gradient(135deg, ${theme.primary} 0%, ${theme.primary2} 100%)`;
+            if (frontFooter) frontFooter.style.background = theme.primary;
+            if (backHeader) backHeader.style.background = theme.primary;
+            if (frontBadge) frontBadge.style.backgroundColor = theme.primary;
+            if (frontAccent) frontAccent.style.backgroundColor = theme.accent;
+            if (backAccent) backAccent.style.backgroundColor = theme.accent;
+            if (fotoFrame) fotoFrame.style.borderColor = theme.primary;
+            if (pvBerlaku) pvBerlaku.style.color = theme.primary;
+            if (pvBerlakuBack) pvBerlakuBack.style.color = theme.primary;
+            if (pvNama) pvNama.style.color = theme.primary;
+            if (pvKelas) pvKelas.style.color = theme.textAccent;
+            if (pvKepsek) pvKepsek.style.color = theme.primary;
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.className = 'theme-btn p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center gap-2 text-left transition';
+            });
+            const activeBtn = document.getElementById(`theme-btn-${themeKey}`);
+            if (activeBtn) {
+                activeBtn.className = 'theme-btn p-2.5 rounded-xl border-2 border-[#0f2957] bg-blue-50 flex items-center gap-2 text-left transition';
+            }
+
+            try { localStorage.setItem(STORAGE_THEME, themeKey); } catch (e) {}
+            updatePreview();
+        }
+
+        // ==============================
+        // SISTEM PASSWORD ADMIN
+        // ==============================
+        function getAdminPassword() {
+            try { return localStorage.getItem(STORAGE_ADMIN_PW) || DEFAULT_ADMIN_PW; }
+            catch (e) { return DEFAULT_ADMIN_PW; }
+        }
+
+        function updateAdminUI() {
+            const badge = document.getElementById('admin-status-badge');
+            const btnLogin = document.getElementById('btn-header-login');
+            const btnLock = document.getElementById('btn-header-lock');
+            const lockSekolah = document.getElementById('lock-icon-sekolah');
+            const lockDaftar = document.getElementById('lock-icon-daftar');
+
+            if (isAdminUnlocked) {
+                badge.classList.remove('hidden'); badge.classList.add('flex');
+                btnLogin.classList.add('hidden');
+                btnLock.classList.remove('hidden');
+                lockSekolah.textContent = '🔓';
+                lockDaftar.textContent = '🔓';
+            } else {
+                badge.classList.add('hidden'); badge.classList.remove('flex');
+                btnLogin.classList.remove('hidden');
+                btnLock.classList.add('hidden');
+                lockSekolah.textContent = '🔒';
+                lockDaftar.textContent = '🔒';
+            }
+        }
+
+        function openAdminModal(targetTab) {
+            pendingAdminTab = targetTab;
+            document.getElementById('admin-target-label').textContent = targetTab === 'sekolah' ? 'Identitas Sekolah' : 'Daftar Siswa';
+            document.getElementById('admin-password-input').value = '';
+            document.getElementById('admin-error-msg').classList.add('hidden');
+            document.getElementById('admin-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('admin-password-input').focus(), 60);
+        }
+
+        function closeAdminModal() {
+            pendingAdminTab = null;
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.getElementById('admin-password-input').value = '';
+            document.getElementById('admin-error-msg').classList.add('hidden');
+        }
+
+        function unlockAdmin() {
+            const val = document.getElementById('admin-password-input').value;
+            if (val === getAdminPassword()) {
+                isAdminUnlocked = true;
+                updateAdminUI();
+                const target = pendingAdminTab || 'sekolah';
+                closeAdminModal();
+                applySwitchTab(target);
+                showToast('Mode Admin aktif!', '🔓');
+            } else {
+                document.getElementById('admin-error-msg').classList.remove('hidden');
+                document.getElementById('admin-password-input').focus();
+            }
+        }
+
+        function lockAdmin() {
+            isAdminUnlocked = false;
+            updateAdminUI();
+            applySwitchTab('siswa');
+            showToast('Akses Admin dikunci.', '🔒');
+        }
+
+        function changeAdminPassword() {
+            if (!isAdminUnlocked) return openAdminModal('sekolah');
+            const oldPw = document.getElementById('pw-old').value;
+            const newPw = document.getElementById('pw-new').value.trim();
+            const confirmPw = document.getElementById('pw-confirm').value.trim();
+
+            if (oldPw !== getAdminPassword()) return showToast('Password saat ini salah!', '❌');
+            if (newPw.length < 4) return showToast('Password baru minimal 4 karakter!', '⚠️');
+            if (newPw !== confirmPw) return showToast('Konfirmasi password tidak cocok!', '⚠️');
+
+            try { localStorage.setItem(STORAGE_ADMIN_PW, newPw); } catch (e) {}
+            document.getElementById('pw-old').value = '';
+            document.getElementById('pw-new').value = '';
+            document.getElementById('pw-confirm').value = '';
+            showToast('Password admin berhasil diperbarui!');
+        }
+
+        // ==============================
+        // NAVIGASI TAB
+        // ==============================
+        function applySwitchTab(tab) {
+            ['siswa', 'sekolah', 'daftar'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tab) {
+                    btn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold bg-[#0f2957] text-white shadow-sm transition flex items-center justify-center gap-1';
+                } else {
+                    btn.className = 'py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1';
+                }
+            });
+            if (tab === 'daftar') renderStudentList();
+            if (tab === 'sekolah' && stampMode === 'auto') renderAutoStamp();
+        }
+
+        function switchTab(tab) {
+            if ((tab === 'sekolah' || tab === 'daftar') && !isAdminUnlocked) {
+                openAdminModal(tab);
+                return;
+            }
+            applySwitchTab(tab);
+        }
+
+        // ==============================
+        // PEMBUAT STEMPEL SEKOLAH
+        // ==============================
+        function setStampMode(mode) {
+            stampMode = mode;
+            const bA = document.getElementById('stamp-mode-btn-auto');
+            const bU = document.getElementById('stamp-mode-btn-upload');
+            const pA = document.getElementById('stamp-panel-auto');
+            const pU = document.getElementById('stamp-panel-upload');
+            const cv = document.getElementById('stamp-canvas');
+            const im = document.getElementById('stamp-upload-preview');
+
+            if (mode === 'auto') {
+                bA.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-[#0f2957] text-white transition';
+                bU.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition';
+                pA.classList.remove('hidden'); pU.classList.add('hidden');
+                cv.classList.remove('hidden'); im.classList.add('hidden');
+                renderAutoStamp();
+            } else {
+                bU.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold bg-[#0f2957] text-white transition';
+                bA.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 transition';
+                pU.classList.remove('hidden'); pA.classList.add('hidden');
+                cv.classList.add('hidden'); im.classList.remove('hidden');
+                im.src = currentStamp || cv.toDataURL('image/png');
+            }
+        }
+
+        function setStampColor(color) {
+            stampColor = color;
+            document.querySelectorAll('.stamp-color-btn').forEach(btn => {
+                btn.className = btn.dataset.color === color
+                    ? 'stamp-color-btn w-7 h-7 rounded-full border-2 border-white ring-2 ring-offset-1 ring-slate-800'
+                    : 'stamp-color-btn w-7 h-7 rounded-full border-2 border-white ring-1 ring-slate-300';
+                btn.style.backgroundColor = btn.dataset.color;
+            });
+            renderAutoStamp();
+        }
+
+        function drawCurvedText(ctx, text, cx, cy, radius, startAngle, endAngle, isBottom) {
+            const chars = text.split('');
+            if (!chars.length) return;
+            const step = chars.length > 1 ? (endAngle - startAngle) / (chars.length - 1) : 0;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            chars.forEach((ch, i) => {
+                const angle = chars.length > 1 ? startAngle + i * step : (startAngle + endAngle) / 2;
+                ctx.save();
+                ctx.translate(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+                ctx.rotate(isBottom ? angle - Math.PI / 2 : angle + Math.PI / 2);
+                ctx.fillText(ch, 0, 0);
+                ctx.restore();
+            });
+            ctx.restore();
+        }
+
+        function renderAutoStamp() {
+            const canvas = document.getElementById('stamp-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+            const topText = (document.getElementById('st-top').value || '').toUpperCase();
+            const bottomText = (document.getElementById('st-bottom').value || '').toUpperCase();
+            const centerText = (document.getElementById('st-center').value || '').toUpperCase();
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = stampColor;
+            ctx.fillStyle = stampColor;
+
+            ctx.lineWidth = 4.5;
+            ctx.beginPath(); ctx.arc(cx, cy, 108, 0, Math.PI * 2); ctx.stroke();
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(cx, cy, 101, 0, Math.PI * 2); ctx.stroke();
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(cx, cy, 70, 0, Math.PI * 2); ctx.stroke();
+
+            ctx.font = 'bold 16px "Plus Jakarta Sans", Arial, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('★', cx - 85, cy + 1);
+            ctx.fillText('★', cx + 85, cy + 1);
+
+            ctx.font = 'bold 15px "Plus Jakarta Sans", Arial, sans-serif';
+            const topSpan = Math.min(Math.PI * 0.92, Math.max(Math.PI * 0.45, topText.length * 0.115));
+            drawCurvedText(ctx, topText, cx, cy, 85, -Math.PI / 2 - topSpan / 2, -Math.PI / 2 + topSpan / 2, false);
+
+            ctx.font = 'bold 15.5px "Plus Jakarta Sans", Arial, sans-serif';
+            const botSpan = Math.min(Math.PI * 0.85, Math.max(Math.PI * 0.35, bottomText.length * 0.135));
+            drawCurvedText(ctx, bottomText, cx, cy, 85, Math.PI / 2 + botSpan / 2, Math.PI / 2 - botSpan / 2, true);
+
+            ctx.font = 'bold 16px "Plus Jakarta Sans", Arial, sans-serif';
+            const words = centerText.trim().split(/\s+/);
+            if (words.length >= 2 && centerText.length > 10) {
+                const mid = Math.ceil(words.length / 2);
+                ctx.fillText(words.slice(0, mid).join(' '), cx, cy - 10);
+                ctx.fillText(words.slice(mid).join(' '), cx, cy + 11);
+            } else {
+                ctx.fillText(centerText, cx, cy);
+            }
+        }
+
+        function saveStampConfig() {
+            try {
+                localStorage.setItem(STORAGE_STAMP, JSON.stringify({
+                    image: currentStamp, mode: stampMode, color: stampColor,
+                    size: stampSize, opacity: stampOpacity, posX: stampPosX, posY: stampPosY, rotate: stampRotate,
+                    top: document.getElementById('st-top').value,
+                    bottom: document.getElementById('st-bottom').value,
+                    center: document.getElementById('st-center').value
+                }));
+            } catch (e) {}
+        }
+
+        function applyAutoStampToCard() {
+            renderAutoStamp();
+            currentStamp = document.getElementById('stamp-canvas').toDataURL('image/png');
+            saveStampConfig();
+            updateStampPreviewOnCard();
+            showToast('Stempel otomatis diterapkan ke kartu!');
+        }
+
+        function downloadStampPNG() {
+            renderAutoStamp();
+            const link = document.createElement('a');
+            link.download = 'Stempel_SMPN2_Ciomas.png';
+            link.href = document.getElementById('stamp-canvas').toDataURL('image/png');
+            link.click();
+            showToast('Stempel PNG berhasil diunduh!');
+        }
+
+        function handleStampUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentStamp = e.target.result;
+                document.getElementById('stamp-upload-preview').src = currentStamp;
+                saveStampConfig();
+                updateStampPreviewOnCard();
+                showToast('Gambar stempel diunggah!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeStampFromCard() {
+            currentStamp = '';
+            document.getElementById('in-stamp-file').value = '';
+            saveStampConfig();
+            updateStampPreviewOnCard();
+            showToast('Stempel dihapus.', '🗑️');
+        }
+
+        function updateStampStyle() {
+            stampSize = parseInt(document.getElementById('st-size').value, 10);
+            stampOpacity = parseInt(document.getElementById('st-opacity').value, 10);
+            stampPosX = parseInt(document.getElementById('st-pos-x').value, 10);
+            stampPosY = parseInt(document.getElementById('st-pos-y').value, 10);
+            stampRotate = parseInt(document.getElementById('st-rotate').value, 10);
+
+            document.getElementById('st-size-val').textContent = `${stampSize} px`;
+            document.getElementById('st-opacity-val').textContent = `${stampOpacity}%`;
+            document.getElementById('st-pos-x-val').textContent = `${stampPosX} px`;
+            document.getElementById('st-pos-y-val').textContent = `${stampPosY} px`;
+            document.getElementById('st-rotate-val').textContent = `${stampRotate}°`;
+
+            updateStampPreviewOnCard();
+            saveStampConfig();
+        }
+
+        function resetStampPosition() {
+            stampSize = 50; stampOpacity = 78; stampPosX = -22; stampPosY = -6; stampRotate = -8;
+            document.getElementById('st-size').value = stampSize;
+            document.getElementById('st-opacity').value = stampOpacity;
+            document.getElementById('st-pos-x').value = stampPosX;
+            document.getElementById('st-pos-y').value = stampPosY;
+            document.getElementById('st-rotate').value = stampRotate;
+            updateStampStyle();
+            showToast('Posisi stempel direset.', '🔄');
+        }
+
+        function updateStampPreviewOnCard() {
+            const el = document.getElementById('pv-stamp');
+            if (!currentStamp) {
+                el.classList.add('hidden');
+                el.src = '';
+            } else {
+                el.src = currentStamp;
+                el.style.width = `${stampSize}px`;
+                el.style.height = `${stampSize}px`;
+                el.style.opacity = (stampOpacity / 100).toFixed(2);
+                el.style.mixBlendMode = 'multiply';
+                el.style.transform = `translate(calc(-50% + ${stampPosX}px), calc(-50% + ${stampPosY}px)) rotate(${stampRotate}deg)`;
+                el.classList.remove('hidden');
+            }
+        }
+
+        function loadStampConfig() {
+            try {
+                const raw = localStorage.getItem(STORAGE_STAMP);
+                if (raw) {
+                    const c = JSON.parse(raw);
+                    if (c.top !== undefined) document.getElementById('st-top').value = c.top;
+                    if (c.bottom !== undefined) document.getElementById('st-bottom').value = c.bottom;
+                    if (c.center !== undefined) document.getElementById('st-center').value = c.center;
+                    if (c.color) stampColor = c.color;
+                    if (c.size !== undefined) stampSize = c.size;
+                    if (c.opacity !== undefined) stampOpacity = c.opacity;
+                    if (c.posX !== undefined) stampPosX = c.posX;
+                    if (c.posY !== undefined) stampPosY = c.posY;
+                    if (c.rotate !== undefined) stampRotate = c.rotate;
+                    if (c.image !== undefined) currentStamp = c.image;
+                    if (c.mode) stampMode = c.mode;
+                }
+            } catch (e) {}
+
+            document.getElementById('st-size').value = stampSize;
+            document.getElementById('st-opacity').value = stampOpacity;
+            document.getElementById('st-pos-x').value = stampPosX;
+            document.getElementById('st-pos-y').value = stampPosY;
+            document.getElementById('st-rotate').value = stampRotate;
+            document.getElementById('st-size-val').textContent = `${stampSize} px`;
+            document.getElementById('st-opacity-val').textContent = `${stampOpacity}%`;
+            document.getElementById('st-pos-x-val').textContent = `${stampPosX} px`;
+            document.getElementById('st-pos-y-val').textContent = `${stampPosY} px`;
+            document.getElementById('st-rotate-val').textContent = `${stampRotate}°`;
+
+            setStampColor(stampColor);
+            renderAutoStamp();
+            if (currentStamp === '' && !localStorage.getItem(STORAGE_STAMP)) {
+                currentStamp = document.getElementById('stamp-canvas').toDataURL('image/png');
+            }
+            setStampMode(stampMode);
+            updateStampPreviewOnCard();
+        }
+
+        // ==============================
+        // IDENTITAS SEKOLAH & ASET
+        // ==============================
+        function getSchoolData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_SCHOOL);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return {
+                pemkab: 'PEMERINTAH KABUPATEN SERANG',
+                dinas: 'DINAS PENDIDIKAN DAN KEBUDAYAAN',
+                nama: 'SMP Negeri 2 Ciomas',
+                alamat: 'Jl. Raya Ciomas - Padarincang, Kec. Ciomas, Kab. Serang, Banten 42164',
+                kepsek: 'H. Ahmad Hidayat, S.Pd., M.Pd.',
+                nip: '19720514 199802 1 003',
+                kota: 'Serang',
+                berlaku: '30 Juni 2029'
+            };
+        }
+
+        function saveAndUpdateSchool() {
+            const data = {
+                pemkab: document.getElementById('sch-pemkab').value.trim(),
+                dinas: document.getElementById('sch-dinas').value.trim(),
+                nama: document.getElementById('sch-nama').value.trim(),
+                alamat: document.getElementById('sch-alamat').value.trim(),
+                kepsek: document.getElementById('sch-kepsek').value.trim(),
+                nip: document.getElementById('sch-nip').value.trim(),
+                kota: document.getElementById('sch-kota').value.trim(),
+                berlaku: document.getElementById('sch-berlaku').value.trim()
+            };
+            try { localStorage.setItem(STORAGE_SCHOOL, JSON.stringify(data)); } catch (e) {}
+            updatePreview();
+        }
+
+        function loadSchoolToForm() {
+            const d = getSchoolData();
+            document.getElementById('sch-pemkab').value = d.pemkab || '';
+            document.getElementById('sch-dinas').value = d.dinas || '';
+            document.getElementById('sch-nama').value = d.nama || '';
+            document.getElementById('sch-alamat').value = d.alamat || '';
+            document.getElementById('sch-kepsek').value = d.kepsek || '';
+            document.getElementById('sch-nip').value = d.nip || '';
+            document.getElementById('sch-kota').value = d.kota || 'Serang';
+            document.getElementById('sch-berlaku').value = d.berlaku || '30 Juni 2029';
+        }
+
+        function loadAssets() {
+            try {
+                const raw = localStorage.getItem(STORAGE_ASSETS);
+                if (raw) {
+                    const a = JSON.parse(raw);
+                    if (a.logo) currentLogo = a.logo;
+                    if (a.ttd) currentTTD = a.ttd;
+                }
+            } catch (e) {}
+            document.getElementById('thumb-logo').src = currentLogo;
+            document.getElementById('thumb-ttd').src = currentTTD;
+            document.getElementById('thumb-foto').src = currentFoto;
+        }
+
+        function saveAssets() {
+            try {
+                localStorage.setItem(STORAGE_ASSETS, JSON.stringify({ logo: currentLogo, ttd: currentTTD }));
+            } catch (e) {
+                showToast('Ukuran gambar terlalu besar.', '⚠️');
+            }
+        }
+
+        function handleImageUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (type === 'foto') {
+                compressImage(file, 420, 0.85, (dataUrl) => {
+                    currentFoto = dataUrl;
+                    document.getElementById('thumb-foto').src = dataUrl;
+                    updatePreview();
+                    showToast('Foto siswa siap digunakan!');
+                });
+            } else {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (type === 'logo') {
+                        currentLogo = e.target.result;
+                        document.getElementById('thumb-logo').src = currentLogo;
+                    } else if (type === 'ttd') {
+                        currentTTD = e.target.result;
+                        document.getElementById('thumb-ttd').src = currentTTD;
+                    }
+                    saveAssets();
+                    updatePreview();
+                    showToast('Gambar berhasil diperbarui!');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // ==============================
+        // PRATINJAU KARTU & QR CODE
+        // ==============================
+        function updatePreview() {
+            const nama = document.getElementById('in-nama').value.trim() || 'NAMA LENGKAP SISWA';
+            const nis = document.getElementById('in-nis').value.trim();
+            const nisn = document.getElementById('in-nisn').value.trim();
+            const kelas = document.getElementById('in-kelas').value.trim() || '-';
+            const ttl = document.getElementById('in-ttl').value.trim() || '-';
+            const alamat = document.getElementById('in-alamat').value.trim() || '-';
+            const berlaku = document.getElementById('sch-berlaku').value.trim() || '30 Juni 2029';
+            const kota = document.getElementById('sch-kota').value.trim() || 'Serang';
+
+            document.getElementById('pv-nama').textContent = nama;
+            document.getElementById('pv-nis-nisn').textContent = (nis && nisn) ? `${nis} / ${nisn}` : (nis || nisn || '-');
+            document.getElementById('pv-kelas').textContent = kelas;
+            document.getElementById('pv-ttl').textContent = ttl;
+            document.getElementById('pv-alamat').textContent = alamat;
+
+            document.getElementById('pv-berlaku').textContent = berlaku;
+            document.getElementById('pv-berlaku-back').textContent = berlaku;
+            document.getElementById('info-berlaku-siswa').textContent = berlaku;
+
+            document.getElementById('pv-pemkab').textContent = document.getElementById('sch-pemkab').value.trim() || 'PEMERINTAH KABUPATEN SERANG';
+            document.getElementById('pv-dinas').textContent = document.getElementById('sch-dinas').value.trim() || 'DINAS PENDIDIKAN DAN KEBUDAYAAN';
+            document.getElementById('pv-sch-nama').textContent = document.getElementById('sch-nama').value.trim() || 'SMP NEGERI 2 CIOMAS';
+            document.getElementById('pv-sch-alamat').textContent = document.getElementById('sch-alamat').value.trim() || '';
+            document.getElementById('pv-kepsek').textContent = document.getElementById('sch-kepsek').value.trim() || '-';
+            document.getElementById('pv-nip').textContent = document.getElementById('sch-nip').value.trim() || '-';
+            document.getElementById('pv-kota-terbit').textContent = kota;
+
+            document.getElementById('pv-foto').src = currentFoto;
+            document.getElementById('pv-logo').src = currentLogo;
+            document.getElementById('pv-ttd').src = currentTTD;
+            updateStampPreviewOnCard();
+
+            const qrBox = document.getElementById('pv-qrcode');
+            qrBox.innerHTML = '';
+            const primaryColor = (CARD_THEMES[currentTheme] || CARD_THEMES['blue-gold']).primary;
+            try {
+                qrInstance = new QRCode(qrBox, {
+                    text: `${nis || '-'}|${nisn || '-'}|${nama}|${kelas}|SMPN 2 Ciomas`,
+                    width: 40,
+                    height: 40,
+                    colorDark: primaryColor,
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.L
+                });
+            } catch (e) {}
+        }
+
+        // ==============================
+        // DAFTAR SISWA & PENCARIAN
+        // ==============================
+        function getStudents() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_STUDENTS) || '[]'); }
+            catch (e) { return []; }
+        }
+
+        function setStudents(list) {
+            try { localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(list)); }
+            catch (e) { showToast('Penyimpanan penuh! Hapus beberapa data lama.', '⚠️'); }
+            document.getElementById('count-siswa').textContent = list.length;
+        }
+
+        function saveStudent() {
+            const nama = document.getElementById('in-nama').value.trim();
+            if (!nama) return showToast('Nama lengkap wajib diisi!', '⚠️');
+
+            const student = {
+                nama,
+                nis: document.getElementById('in-nis').value.trim(),
+                nisn: document.getElementById('in-nisn').value.trim(),
+                kelas: document.getElementById('in-kelas').value.trim(),
+                ttl: document.getElementById('in-ttl').value.trim(),
+                alamat: document.getElementById('in-alamat').value.trim(),
+                foto: currentFoto
+            };
+
+            const list = getStudents();
+            const editIdx = parseInt(document.getElementById('edit-index').value, 10);
+            if (editIdx >= 0 && editIdx < list.length) {
+                list[editIdx] = student;
+                showToast('Data siswa berhasil diperbarui!');
+            } else {
+                list.push(student);
+                showToast('Siswa disimpan ke daftar!');
+            }
+
+            setStudents(list);
+            document.getElementById('edit-index').value = '-1';
+            document.getElementById('btn-save-label').textContent = 'Simpan ke Daftar Siswa';
+            renderStudentList();
+        }
+
+        function loadStudent(index) {
+            const s = getStudents()[index];
+            if (!s) return;
+            document.getElementById('in-nama').value = s.nama || '';
+            document.getElementById('in-nis').value = s.nis || '';
+            document.getElementById('in-nisn').value = s.nisn || '';
+            document.getElementById('in-kelas').value = s.kelas || '';
+            document.getElementById('in-ttl').value = s.ttl || '';
+            document.getElementById('in-alamat').value = s.alamat || '';
+            currentFoto = s.foto || DEFAULT_FOTO;
+            document.getElementById('thumb-foto').src = currentFoto;
+            document.getElementById('edit-index').value = index;
+            document.getElementById('btn-save-label').textContent = 'Perbarui Data Siswa';
+            updatePreview();
+            applySwitchTab('siswa');
+            showToast(`Memuat: ${s.nama}`);
+        }
+
+        function deleteStudent(index) {
+            const list = getStudents();
+            if (!list[index]) return;
+            list.splice(index, 1);
+            setStudents(list);
+            renderStudentList();
+            showToast('Data siswa dihapus.', '🗑️');
+        }
+
+        function clearAllStudents() {
+            setStudents([]);
+            renderStudentList();
+            showToast('Semua data siswa dihapus.', '🗑️');
+        }
+
+        function resetStudentForm() {
+            document.getElementById('edit-index').value = '-1';
+            document.getElementById('btn-save-label').textContent = 'Simpan ke Daftar Siswa';
+            document.getElementById('in-nama').value = '';
+            document.getElementById('in-nis').value = '';
+            document.getElementById('in-nisn').value = '';
+            document.getElementById('in-kelas').value = '';
+            document.getElementById('in-ttl').value = '';
+            document.getElementById('in-alamat').value = '';
+            document.getElementById('in-foto').value = '';
+            currentFoto = DEFAULT_FOTO;
+            document.getElementById('thumb-foto').src = currentFoto;
+            updatePreview();
+        }
+
+        function renderStudentList() {
+            const list = getStudents();
+            const q = (document.getElementById('search-siswa')?.value || '').trim().toLowerCase();
+            document.getElementById('count-siswa').textContent = list.length;
+            const container = document.getElementById('student-list');
+
+            const filtered = list
+                .map((s, idx) => ({ s, idx }))
+                .filter(({ s }) => !q || `${s.nama} ${s.nis} ${s.nisn} ${s.kelas}`.toLowerCase().includes(q));
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Data siswa tidak ditemukan.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(({ s, idx }) => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1" onclick="loadStudent(${idx})">
+                        <img src="${s.foto || DEFAULT_FOTO}" alt="${s.nama}" class="w-9 h-11 rounded-md object-cover border border-slate-300 shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">${s.nama}</p>
+                            <p class="text-[11px] text-slate-500 truncate">Kls ${s.kelas || '-'} • ${s.nis || s.nisn || '-'}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="loadStudent(${idx})" class="px-2.5 py-1 text-[11px] bg-blue-50 text-[#0f2957] hover:bg-blue-100 rounded-lg font-bold">Muat ke Kartu</button>
+                        <button type="button" onclick="deleteStudent(${idx})" class="px-2 py-1 text-[11px] bg-red-50 text-red-600 hover:bg-red-100 rounded-lg font-bold">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==============================
+        // UNDUH PNG RESOLUSI TINGGI
+        // ==============================
+        async function downloadPNG(side) {
+            const el = document.getElementById(side === 'front' ? 'card-front' : 'card-back');
+            const rawNama = (document.getElementById('in-nama').value || 'Siswa').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+            showToast('Memproses gambar PNG...', '⏳');
+            try {
+                const canvas = await html2canvas(el, { scale: 4, useCORS: true, backgroundColor: '#ffffff' });
+                const link = document.createElement('a');
+                link.download = `Kartu_Pelajar_${rawNama}_${side === 'front' ? 'Depan' : 'Belakang'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast(`PNG ${side === 'front' ? 'Depan' : 'Belakang'} berhasil diunduh!`);
+            } catch (e) {
+                showToast('Gagal mengunduh gambar.', '❌');
+            }
+        }
+
+        // Ekspos seluruh handler ke global window
+        window.switchTab = switchTab;
+        window.openAdminModal = openAdminModal;
+        window.closeAdminModal = closeAdminModal;
+        window.unlockAdmin = unlockAdmin;
+        window.lockAdmin = lockAdmin;
+        window.changeAdminPassword = changeAdminPassword;
+        window.setCardTheme = setCardTheme;
+        window.setStampMode = setStampMode;
+        window.setStampColor = setStampColor;
+        window.renderAutoStamp = renderAutoStamp;
+        window.applyAutoStampToCard = applyAutoStampToCard;
+        window.downloadStampPNG = downloadStampPNG;
+        window.handleStampUpload = handleStampUpload;
+        window.removeStampFromCard = removeStampFromCard;
+        window.updateStampStyle = updateStampStyle;
+        window.resetStampPosition = resetStampPosition;
+        window.saveAndUpdateSchool = saveAndUpdateSchool;
+        window.handleImageUpload = handleImageUpload;
+        window.updatePreview = updatePreview;
+        window.saveStudent = saveStudent;
+        window.loadStudent = loadStudent;
+        window.deleteStudent = deleteStudent;
+        window.clearAllStudents = clearAllStudents;
+        window.resetStudentForm = resetStudentForm;
+        window.renderStudentList = renderStudentList;
+        window.downloadPNG = downloadPNG;
+
+        // Inisialisasi
+        window.onload = function() {
+            loadSchoolToForm();
+            loadAssets();
+            const savedTheme = localStorage.getItem(STORAGE_THEME) || 'blue-gold';
+            setCardTheme(savedTheme);
+            loadStampConfig();
+            updateAdminUI();
+            document.getElementById('count-siswa').textContent = getStudents().length;
+            updatePreview();
+            if (window.lucide) lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
